@@ -24,6 +24,7 @@ VOICES_FILE = ROOT / "voices-v1.0.bin"
 OUTPUT_FILE = ROOT / "out.wav"
 VIDEO_FILE = ROOT / "news.mp4"
 BACKGROUND = os.environ.get("NEWS_BACKGROUND", DEFAULT_BACKGROUND)
+LIPSYNC = os.environ.get("NEWS_LIPSYNC", "1") != "0"
 
 SYSTEM_PROMPT = (
     "Your answers are read aloud by a text-to-speech engine. "
@@ -108,7 +109,7 @@ def main():
 
     headline, ticker = write_headlines(reply)
     print(f"Rendering video: {headline} | {ticker}")
-    video = make_video(OUTPUT_FILE, headline, ticker, VIDEO_FILE, BACKGROUND)
+    video = make_video(OUTPUT_FILE, headline, ticker, VIDEO_FILE, BACKGROUND, talking=LIPSYNC)
     print(f"Wrote {video}")
 
 

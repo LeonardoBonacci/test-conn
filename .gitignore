@@ -12,6 +12,9 @@ voices-*.bin
 *.mov
 *.webm
 
+# lipsync.py --detect-only debug overlays (the .face.json layouts are kept)
+*.face.png
+
 # Python
 __pycache__/
 *.py[cod]
