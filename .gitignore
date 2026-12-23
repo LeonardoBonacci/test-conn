@@ -1,0 +1,16 @@
+# Kokoro model files (download from kokoro-onnx GitHub releases)
+*.onnx
+voices-*.bin
+
+# Generated audio
+*.wav
+*.aiff
+*.mp3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# macOS
+.DS_Store
