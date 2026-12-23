@@ -7,6 +7,11 @@ voices-*.bin
 *.aiff
 *.mp3
 
+# Generated video
+*.mp4
+*.mov
+*.webm
+
 # Python
 __pycache__/
 *.py[cod]
