@@ -47,6 +47,12 @@ def audio_duration(ffmpeg, audio):
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
+def headline_fontsize(headline, max_size=36, min_size=18, margin=30):
+    # Uppercase Arial Black averages ~0.7 em per character; shrink long headlines to fit the banner.
+    fitting = int((WIDTH - 2 * margin) / (0.72 * max(len(headline), 1)))
+    return max(min_size, min(max_size, fitting))
+
+
 def is_video(path):
     return Path(path).suffix.lower() in VIDEO_EXTENSIONS
 
@@ -73,10 +79,11 @@ def make_video(audio, headline, ticker="", output="news.mp4", background=DEFAULT
         ticker_file.write_text(f"{ticker.upper()}   +++   ")
 
         text = f"fontfile='{FONT}'"
+        headline_size = headline_fontsize(headline)
         filters = (
             f"[0:v]fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},"
             "drawbox=y=600:w=iw:h=64:color=0xc00000@0.92:t=fill,"
-            f"drawtext={text}:textfile='{headline_file}':expansion=none:fontsize=36:fontcolor=white:x=30:y=612,"
+            f"drawtext={text}:textfile='{headline_file}':expansion=none:fontsize={headline_size}:fontcolor=white:x=30:y=632-th/2,"
             "drawbox=y=664:w=iw:h=56:color=black@0.85:t=fill,"
             f"drawtext={text}:textfile='{ticker_file}':expansion=none:fontsize=30:fontcolor=yellow:"
             "x=w-mod(t*220\\,w+tw):y=676[v]"

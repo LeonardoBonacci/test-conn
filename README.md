@@ -18,7 +18,7 @@ You
                                      news_reports.script
                                             │
                                             ▼
-sink/tts.py ──► out.wav ──► sink/news.py ──► news.mp4  (manual today, see step 6)
+sink/report.py ──► out.wav ──► news.mp4               (Kokoro TTS + sink/news.py, see step 6)
 ```
 
 The bulletin is real editorial work, not article-by-article summaries: articles about the same event
@@ -35,6 +35,7 @@ duplicates or minor items are dropped with a reason.
 | `newsroom/mcp_server.py` | The `newsroom` MCP server (FastMCP, stdio). |
 | `.vscode/mcp.json` | Registers the MCP server with VS Code. |
 | `.github/prompts/bulletin.prompt.md` | The `/bulletin` prompt: editorial rules and workflow. |
+| `sink/report.py` | Reads a saved report from `news_reports` and renders it: speech to `out.wav`, video to `news.mp4`. |
 | `sink/tts.py` | Text to speech with Kokoro, writes `out.wav`. |
 | `sink/news.py` | Audio to newsreader video with a headline banner and scrolling ticker, writes `news.mp4`. |
 | `sink/lipsync.py` | Animates the anchor image from the audio (used by `news.py --talking`). |
@@ -132,10 +133,10 @@ docker exec newsroom-postgres psql -U news -d news -At \
   -c "SELECT script FROM news_reports ORDER BY id DESC LIMIT 1;"
 ```
 
-### 6. Produce audio and video (manual for now)
+### 6. Produce audio and video
 
-The `sink/` scripts do not read the database yet, so pass the script and headline in by hand. Run
-them from `sink/`, because `tts.py` loads the model files from the current directory.
+`sink/report.py` reads a report straight from `news_reports`. It speaks the `script`, uses the top
+story's headline for the banner and the other headlines for the scrolling ticker.
 
 Download the Kokoro model files into `sink/` once (they are git-ignored):
 
@@ -146,7 +147,19 @@ curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-fil
 pip3 install kokoro-onnx soundfile numpy
 ```
 
-Then, from `sink/`:
+Then, from `sink/` (also needs `psycopg2-binary`):
+
+```bash
+python3 report.py            # latest report
+python3 report.py 7          # a specific report id; writes out.wav and news.mp4
+python3 report.py 7 --no-talking --output report7.mp4
+```
+
+`report.py` connects with `DATABASE_URL` (default: the local development database from
+`docker-compose.yml`). `KOKORO_VOICE` and `NEWS_BACKGROUND` override the voice and the anchor image.
+
+To render arbitrary text by hand instead, use `tts.py` and `news.py` directly. Run them from `sink/`,
+because `tts.py` loads the model files from the current directory:
 
 ```bash
 # Speech: writes out.wav
@@ -196,6 +209,3 @@ lip-sync is kept in `ChimpanzeeNews.face.json`. Run `python3 lipsync.py --help` 
 
 - Bulletins are written interactively in Copilot Chat, so they cannot run unattended on a schedule
   yet. The same MCP server and prompt could later be driven by a script that calls a model API.
-- **Next: audio and video integration.** The sink should read the bulletin straight from
-  `news_reports` (by report id or the latest one) instead of taking it by hand. It would use `script`
-  for speech, the top story's headline for the banner, and the other headlines for the ticker.
