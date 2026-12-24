@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "newsroom": {
+      "type": "stdio",
+      "command": "/usr/local/bin/python3",
+      "args": ["${workspaceFolder}/newsroom/mcp_server.py"],
+      "env": { "DATABASE_URL": "postgresql://news:news@localhost:5432/news" }
+    }
+  }
+}
